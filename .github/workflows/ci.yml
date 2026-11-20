@@ -31,6 +31,9 @@ jobs:
       - name: Build production app
         run: npm run build
 
+      - name: Verify offline-safe production bundle
+        run: node scripts/verify-offline-assets.mjs
+
       - name: Verify real PM2 activation and rollback
         run: |
           npm install --prefix "$RUNNER_TEMP/pm2-tools" --no-save --package-lock=false pm2@6.0.14
@@ -48,7 +51,7 @@ jobs:
         with:
           name: server-release
           path: weekend-merge.tgz
-          retention-days: 7
+          retention-days: 30
           if-no-files-found: error
 
   deploy:

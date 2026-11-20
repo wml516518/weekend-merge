@@ -8,6 +8,7 @@ dist-server/
 output/
 .playwright-cli/
 .worktrees/
+.workbuddy/
 *.tsbuildinfo
 .DS_Store
 .deploy/

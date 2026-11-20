@@ -1,5 +1,7 @@
 # 前端体验与接入说明
 
+> **历史文档（双人原型阶段）**：本文保留早期双人、同设备交接版前端的设计取舍与交互边界，供追溯当时的视觉与状态设计。现行主线为 2–6 人小组协作版，页面入口是 `src/features/groups/GroupApp.tsx`，状态权威在服务端 SQLite，不再依赖本文所述的 `weekend-merge-session` 本地持久化与双人 A/B 交接。当前架构、数据边界与验收口径一律以 `README.md`、`docs/ARCHITECTURE.md`、`docs/PRD.md` 为准；本文的日期范围、预算区间与「双方偏好」等描述均为历史口径，不适用于小组版。
+
 ## 入口与视觉
 
 正式开发目录为 `D:/workspace/weekend-merge`。此前 `D:/workspace/WeekendMerge` 是独立设计原型，不作为正式代码入口。

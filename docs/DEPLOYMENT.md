@@ -28,9 +28,13 @@ GROUP_JOB_CONCURRENCY=2
 HOST=127.0.0.1
 PORT=8787
 TRUSTED_PROXY_DEPTH=1
+WEEKEND_AUTH_USERNAME=<运维注入的站点账号>
+WEEKEND_AUTH_PASSWORD=<运维注入的强口令>
 ```
 
-部署白名单保留上述配置以及 DeepSeek/QWeather Key/模型/host。Key 不放 GitHub、不打印 `pm2 jlist`/dump 或临时配置。发布失败恢复旧 script/cwd/env/node_args，数据库始终保留当前内容，不自动恢复旧备份。v1 迁移只增表，旧schema迁移前另做 VACUUM INTO 快照；未来不向后兼容迁移需单独维护窗口，不能假设代码回滚自动反向迁移数据库。
+站点账号（Basic Auth）凭据必须在首次上线前由运维注入 PM2 进程环境，`scripts/deploy.mjs` 的 env 白名单会在后续发布中继承。源码与文档不包含任何可用于公网的默认口令；未配置时服务端只使用明确标注的本地占位值，**仅用于本机开发，不得用于公网部署，未注入强凭据不得上线**。历史上随源码公开过的默认口令视为已泄露，必须轮换，不得沿用。
+
+部署白名单保留上述配置以及 DeepSeek/QWeather Key/模型/host。Key 与站点口令不放 GitHub、不打印 `pm2 jlist`/dump 或临时配置。发布失败恢复旧 script/cwd/env/node_args，数据库始终保留当前内容，不自动恢复旧备份。v1 迁移只增表，旧schema迁移前另做 VACUUM INTO 快照；未来不向后兼容迁移需单独维护窗口，不能假设代码回滚自动反向迁移数据库。
 
 ## 准备与发布
 

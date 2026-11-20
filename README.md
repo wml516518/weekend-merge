@@ -5,7 +5,7 @@
 - [生产域名](https://weekendmerge.ailoong.net.cn/)（公网 HTTPS 证书/代理修复与本分支上线验证尚待运维完成）
 - [个人主页中的项目介绍](https://menglong-build-log.netlify.app/#projects)
 
-首次访问时，在浏览器登录框输入 `admin` / `WeekendMerge@2026`。首页、邀请、分享和规划接口使用同一个站点账号，无需注册。站点登录后，小组成员仍使用各自的邀请或恢复链接。默认密码随源码公开；正式部署可用服务端 `WEEKEND_AUTH_USERNAME` 和 `WEEKEND_AUTH_PASSWORD` 覆盖。
+站点首页、邀请、分享和规划接口使用同一个站点账号（Basic Auth），无需注册；凭据仅在服务端通过 `WEEKEND_AUTH_USERNAME`、`WEEKEND_AUTH_PASSWORD` 注入，不在源码或文档中附带可用于公网的口令。本地运行请按 `.env.example` 配置自己的一组账号；未配置时服务端仅使用一组明确标注的本地占位值（见 `scripts/site-access.mjs`），切勿用于公网。正式部署必须注入强凭据，未注入不得上线。站点登录后，小组成员仍使用各自的邀请或恢复链接。
 
 默认首页为小组流程。`/#demo` 是不调用模型的固定演示；只读分享不携带成员偏好。旧 Netlify Functions 及 A/B 演示不提供小组持久化能力；生产小组功能需要下述单进程 Node/SQLite 服务。
 
@@ -64,6 +64,7 @@ docker run --rm -p 127.0.0.1:8787:8787 --env-file .env \
 前端入口是 `src/features/groups/GroupApp.tsx`；小组页面调用 `client.ts` 中的 Cookie API。组件不能聚合其他人的私有答案或把 job 的单次重排结果替代顶层三个候选。保留现有纸张/墨色/苔绿 token、可见焦点及 360px 布局，异步结果必须校验当前组/导航代数，表单同步需明确操作。共享契约在 `src/contracts/groups.ts`，持久化和 Worker 在 `server/groups/`；修改这些边界时同步测试。
 
 - [架构](docs/ARCHITECTURE.md)
+- [三分钟面试演示脚本](docs/INTERVIEW_DEMO.md)
 - [固定演示 API](docs/DEMO.md)（历史 Function 示例不用于小组生产实时调用）
 - [天气说明](docs/WEATHER.md)
 - [产品需求](docs/PRD.md)
