@@ -171,6 +171,7 @@ beforeEach(() => {
           replanCount: 0,
           myMembers: current.myMembers.map((m) => ({
             ...m,
+            preferences: undefined,
             version: m.version + 1,
             submitted: false,
           })),
@@ -681,12 +682,21 @@ it("keeps final plan and persisted events visible together for every member", as
   ).toBeInTheDocument();
 });
 
-it("preserves an own draft across a new round but never auto-submits it", async () => {
+it("opens a blank preference form in a new round and requires new selections", async () => {
   current = group({
     myMembers: [
       {
         ...current.myMembers[0],
-        preferences: { ...preferences, interests: ["咖啡"] },
+        preferences: {
+          ...preferences,
+          interests: ["咖啡", "城市散步", "夜景"],
+          pace: "充实",
+          walkingLimitKm: 8,
+          indoorPreference: "户外优先",
+          foodTags: ["清淡"],
+          budgetStyle: "体验优先",
+          avoid: ["排队"],
+        },
         submitted: true,
       },
     ],
@@ -700,10 +710,14 @@ it("preserves an own draft across a new round but never auto-submits it", async 
   await user.click(screen.getByRole("button", { name: "开启新一轮" }));
   await user.click(screen.getByRole("button", { name: "确认开启新一轮" }));
   await user.click(screen.getByRole("button", { name: "填写我的偏好" }));
-  expect(screen.getByLabelText("一句话愿望（可选）")).toHaveValue(
-    "我的服务器草稿",
-  );
-  expect(screen.getByRole("button", { name: "提交我的偏好" })).toBeEnabled();
+  expect(screen.getByLabelText("一句话愿望（可选）")).toHaveValue("");
+  for (const checkbox of screen.getAllByRole("checkbox"))
+    expect(checkbox).not.toBeChecked();
+  for (const name of ["轻松", "室内优先", "3 公里"])
+    expect(screen.getByRole("button", { name, exact: true })).toHaveAttribute("aria-pressed", "true");
+  expect(within(screen.getByRole("group", { name: "预算倾向" })).getByRole("button", { name: "平衡" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("button", { name: "提交我的偏好" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "保存我的草稿" })).toBeDisabled();
   expect(writes).toHaveLength(1);
 });
 

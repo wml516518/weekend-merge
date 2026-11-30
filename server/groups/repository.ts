@@ -164,7 +164,7 @@ export class GroupRepository {
       const count = this.one<{ count: number }>('SELECT COUNT(*) AS count FROM members WHERE group_id=?', groupId)!.count;
       check(count <= targetCount, 'REMOVE_MEMBERS_FIRST');
       this.run("UPDATE jobs SET state='cancelled',lease=NULL,error='NEW_ROUND' WHERE group_id=? AND state IN ('queued','running')", groupId);
-      this.run('INSERT INTO preferences(group_id,member_id,revision,payload,version) SELECT group_id,member_id,revision+1,payload,version+1 FROM preferences WHERE group_id=? AND revision=?', groupId, group.revision);
+      this.run('INSERT INTO preferences(group_id,member_id,revision,version) SELECT group_id,member_id,revision+1,version+1 FROM preferences WHERE group_id=? AND revision=?', groupId, group.revision);
       // A new invitation must be explicitly issued; a prior round token never reopens.
       this.run("UPDATE groups SET revision=revision+1,state_version=state_version+1,target_count=?,setup=?,state='collecting',invite_hash=NULL,invite_expires_at=MIN(invite_expires_at,?),selected_plan_id=NULL,final_plan_id=NULL,locked_stop_ids='[]',replan_count=0 WHERE id=?", targetCount, JSON.stringify(conditions), this.now(), groupId);
       return this.view(session, groupId);

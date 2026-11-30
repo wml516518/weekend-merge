@@ -186,10 +186,32 @@ describe('persistent queue, rounds and fenced ownership', () => {
     const { repo } = database(); const { a } = queued(repo); const old = repo.claimJob()!;
     const round = repo.newRound('a', a.group.id, { ...setup, budget: 600 }, 3);
     expect(round.revision).toBe(2); expect(round.members.every(m => !m.submitted)).toBe(true);
-    expect(round.myMembers[0].preferences?.wish).toBe('private wish');
+    expect(round.myMembers[0].preferences).toBeUndefined();
     expect(() => repo.finishJob(old.id, old.lease, 'failed', 'LATE')).toThrow();
     expect(old.request.setup.budget).toBe(300);
     expect(() => repo.newRound('a', a.group.id, setup, 1)).toThrow();
+  });
+  it.each([false, true])('clears every member preference in a new round after submit=%s and rejects stale saves', submitted => {
+    const { repo, path } = database(); const { a, b } = pair(repo);
+    const oldPreferences: PersonPreferences = { interests: ['咖啡', '城市散步', '夜景'], pace: '充实', walkingLimitKm: 8, indoorPreference: '户外优先', foodTags: ['清淡'], budgetStyle: '体验优先', avoid: ['排队'], wish: '上一轮愿望' };
+    for (const [session, memberId] of [['a', a.memberId], ['b', b.memberId]])
+      repo.save(session, a.group.id, { memberId, version: 0, preferences: oldPreferences, submit: submitted, idempotencyKey: 'old' });
+
+    const round = repo.newRound('a', a.group.id, setup, 2);
+    expect(round.state).toBe('collecting');
+    expect(round.members.map(m => m.id)).toEqual([a.memberId, b.memberId]);
+    expect(round.members.every(m => !m.submitted)).toBe(true);
+    repo.close(); const restarted = new GroupRepository({ path }); repos.push(restarted);
+    for (const [session, memberId] of [['a', a.memberId], ['b', b.memberId]]) {
+      const member = restarted.view(session, a.group.id).myMembers[0];
+      expect(member.preferences).toBeUndefined();
+      expect(() => restarted.save(session, a.group.id, { memberId, version: 1, preferences: oldPreferences, submit: false, idempotencyKey: 'stale' })).toThrow('VERSION_CONFLICT');
+      const saved = restarted.save(session, a.group.id, { memberId, version: member.version, preferences, submit: true, idempotencyKey: 'old' });
+      expect(saved.myMembers[0].preferences).toEqual(preferences);
+    }
+    const job = restarted.claimJob()!;
+    expect(job.revision).toBe(2);
+    expect(job.request.preferences.participants.map(p => p.preferences)).toEqual([preferences, preferences]);
   });
   it('stores no raw capabilities on disk', () => {
     const { repo, path } = database(); const a = repo.create('raw-browser-secret', '组', '甲', 2, setup); repo.close();
